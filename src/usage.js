@@ -46,8 +46,8 @@ window.MOV = window.MOV || {};
 
   /* How wide each panel sits on the twelve-column grid. A fact about the
      content, the way a zone's span is a fact about the content in map.js:
-     Setting up and Environments hold eight commands each, Reading Azure holds
-     three and Exporting two, so the two small ones share the second row
+     Setting up and Environments hold eight commands each, Tenant and account
+     holds three and Exporting two, so the two small ones share the second row
      instead of being stretched to the width of the large ones.
 
      Declared here rather than in help.js, which is generated: this is a
@@ -56,7 +56,7 @@ window.MOV = window.MOV || {};
     "Setting up": 4,
     Profiles: 4,
     Environments: 4,
-    "Reading Azure": 6,
+    "Tenant and account": 6,
     Exporting: 6,
   };
 

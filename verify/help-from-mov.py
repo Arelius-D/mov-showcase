@@ -35,7 +35,7 @@ PANELS = [
     ("Setting up", ["setup", "init", "workspace", "subscription", "use", "check", "update", "uninstall"]),
     ("Profiles", ["new", "catalog", "profile", "names", "secrets", "bootstrap"]),
     ("Environments", ["plan", "up", "status", "ssh", "stop", "start", "rebuild", "down"]),
-    ("Reading Azure", ["audit", "directory", "billing"]),
+    ("Tenant and account", ["audit", "directory", "billing"]),
     ("Exporting", ["docs", "templates"]),
 ]
 
