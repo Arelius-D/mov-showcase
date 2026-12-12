@@ -257,6 +257,7 @@ button {
 
 .zoom {
   display: flex;
+  flex: none;
   align-items: center;
   border: var(--hairline) solid var(--border);
   border-radius: var(--radius-pill);
@@ -421,32 +422,38 @@ button {
 }
 
 /* ═══════════════════════════════════════════════════
-   VIEWBAR — what acts on the view you are looking at
+   TOOLS: what acts on the views, at the right of the tab bar
 
    A control belongs to whatever it changes. The theme is the page's, so it
-   stays in the masthead; zoom is the map's and the search is each view's own,
-   so both sit in the view they act on. Zoom used to sit beside the theme,
-   where it read as a page control, did nothing on three tabs out of four, and
-   said so only in a label nobody reads.
+   stays in the masthead. The search acts on every view, so it sits over all
+   of them. Zoom is the map's, so it shows only while the map is open: beside
+   the theme it read as a page control and did nothing on the other tabs, and
+   on a row of its own over the map it pushed the map down below where every
+   other view starts.
    ═══════════════════════════════════════════════════ */
-.viewbar {
+.tabbar__tools {
   display: flex;
-  gap: var(--space-md);
+  flex: 0 1 auto;
+  gap: var(--space-sm);
   align-items: center;
-  justify-content: space-between;
-  margin-block-end: var(--space-lg);
 }
 
+.page:not([data-view="map"]) .zoom {
+  display: none;
+}
+
+/* One width on every tab, with zoom beside it or not. */
 .finder {
   display: flex;
-  flex: 1 1 auto;
-  gap: var(--space-sm);
+  flex: none;
+  inline-size: 16rem;
+  max-inline-size: 100%;
   align-items: center;
 }
 
 .finder__input {
   flex: 1 1 auto;
-  max-width: 24rem;
+  min-width: 0;
   padding: var(--space-xs) var(--space-sm);
   background: var(--bg-object);
   border: var(--hairline) solid var(--border);
@@ -462,12 +469,6 @@ button {
 
 .finder__input:hover {
   border-color: var(--border-strong);
-}
-
-.finder__count {
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
 }
 
 /* A match keeps its colour; everything else recedes exactly as it does when
@@ -970,11 +971,34 @@ button {
    the inactive one is plain text, so the bar reads as a choice rather than
    as two buttons.
    ═══════════════════════════════════════════════════ */
+.tabbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  align-items: center;
+  justify-content: space-between;
+  margin-block: var(--space-lg) var(--space-md);
+  border-block-end: var(--hairline) solid var(--border);
+}
+
+/* The tabs sit on the rule, so the selected one's underline lies on it. */
 .tabs {
   display: flex;
   gap: var(--space-lg);
-  margin-block: var(--space-lg) var(--space-md);
-  border-block-end: var(--hairline) solid var(--border);
+  align-self: flex-end;
+}
+
+/* While something is typed in the search, how many matches each view holds,
+   so a view with none is known before it is opened. */
+.tab__count {
+  margin-inline-start: var(--space-2xs);
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.tab__count:empty {
+  display: none;
 }
 
 .tab {
@@ -1029,6 +1053,12 @@ button {
 .session__note {
   color: var(--text-muted);
   font-size: var(--text-sm);
+}
+
+/* The session's two paragraphs sit over a centred terminal and stay centred.
+   Usage's sits over a grid that starts at the left edge, and starts there too. */
+.usage__lede {
+  text-align: start;
 }
 
 .session__link {
@@ -1109,6 +1139,14 @@ button {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* The sessions play on while a search is typed; what matches lights up as it
+   appears, so the search reads the same way here as on the other views. */
+.terminal__line.is-match,
+.tui .is-match {
+  background: var(--accent-quiet);
+  border-radius: var(--radius-sm);
 }
 
 .terminal__line[data-tone="prompt"],
@@ -1571,34 +1609,32 @@ button {
 }
 
 /* ── The Stack view ───────────────────────────────────
-   The cycle first, as cards in the order a run takes them, then the layers.
-   Both tile by how much a card needs to stay readable, so the cycle reads as
-   one row on a wide screen and as a list on a narrow one with no breakpoint
-   of its own. */
+   The cycle as a milestone track: one dot per command on a line that runs
+   from the first to the last, its words beside its dot. Beside it the layers,
+   as cards in a panel like Usage's. Side by side on the twelve columns the
+   map and Usage use; one above the other where twelve columns are too narrow
+   to read. */
 .stack {
   display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--space-lg);
-  margin-block: var(--space-md) var(--space-2xl);
+  align-items: start;
 }
 
-.stack__lede,
-.stack__note {
-  justify-self: center;
-  max-inline-size: 46rem;
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  text-align: center;
+.stack__panel {
+  grid-column: span 7;
+  padding: var(--space-md);
+  background: var(--bg-group);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-lg);
 }
 
-.stack__note {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
+.stack__panel--cycle {
+  grid-column: span 5;
 }
 
-.stack__heading {
-  margin: 0;
+.stack__title {
+  margin-block-end: var(--space-sm);
   color: var(--text-muted);
   font-size: var(--text-2xs);
   font-weight: var(--weight-medium);
@@ -1606,87 +1642,78 @@ button {
   text-transform: uppercase;
 }
 
-.stack__cycle,
-.stack__layers {
-  display: grid;
-  gap: var(--space-sm);
+.stack__track,
+.stack__cards {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.stack__cycle {
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-}
-
-.stack__layers {
-  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-}
-
-.stack__step,
-.stack__layer {
+.stack__cards {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
   gap: var(--space-xs);
-  align-content: start;
-  padding: var(--space-md);
-  border: var(--hairline) solid var(--border);
 }
 
-.stack__step {
+.stack__card {
+  display: grid;
+  gap: var(--space-2xs);
+  align-content: start;
+  padding: var(--space-sm) var(--space-md);
   background: var(--bg-object);
+  border: var(--hairline) solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-object);
 }
 
-.stack__layer {
-  background: var(--bg-group);
-  border-radius: var(--radius-lg);
-}
-
-.stack__step-head,
-.stack__layer-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-xs);
-}
-
-.stack__layer-head {
-  justify-content: space-between;
-}
-
-.stack__step-index {
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.stack__step-name {
-  color: var(--text-primary);
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-}
-
-.stack__layer-name {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-}
-
-.stack__commands {
-  display: flex;
-  flex-wrap: wrap;
+/* Each step draws its own dot, and the line from its dot to the next one, so
+   the line ends at the last dot with nothing to measure. */
+.stack__step {
+  --dot: 0.75rem;
+  --dot-top: 0.1875rem;
+  position: relative;
+  display: grid;
   gap: var(--space-2xs);
+  padding-inline-start: calc(var(--dot) + var(--space-md));
+  padding-block-end: var(--space-lg);
 }
 
-.stack__command {
-  padding: var(--space-2xs) var(--space-xs);
-  background: var(--bg-evidence);
-  border-radius: var(--radius-sm);
+.stack__step:last-child {
+  padding-block-end: 0;
+}
+
+.stack__step::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: var(--dot-top);
+  inline-size: var(--dot);
+  block-size: var(--dot);
+  background: var(--bg-group);
+  border: calc(var(--hairline) * 2) solid var(--accent);
+  border-radius: 50%;
+}
+
+.stack__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--dot) / 2 - var(--hairline));
+  inset-block: calc(var(--dot-top) + var(--dot)) calc(var(--dot-top) * -1);
+  inline-size: calc(var(--hairline) * 2);
+  background: var(--border-strong);
+}
+
+.stack__name {
   color: var(--text-primary);
   font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+}
+
+.stack__summary {
+  color: var(--text-secondary);
   font-size: var(--text-xs);
+  line-height: var(--leading-normal);
 }
 
 .stack__through {
@@ -1695,9 +1722,39 @@ button {
   font-size: var(--text-2xs);
 }
 
-.stack__what {
-  margin: 0;
-  color: var(--text-secondary);
+.stack__note {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
+}
+
+/* The search dims what does not match, exactly as on the map and in Usage. */
+.stack.is-filtered .stack__step,
+.stack.is-filtered .stack__panel:not(.is-empty) .stack__card {
+  opacity: var(--dim);
+}
+
+.stack.is-filtered .stack__step.is-match,
+.stack.is-filtered .stack__card.is-match {
+  opacity: 1;
+}
+
+.stack.is-filtered .stack__step.is-match::before {
+  background: var(--accent);
+}
+
+.stack.is-filtered .stack__card.is-match {
+  border-color: var(--accent);
+}
+
+.stack.is-filtered .stack__panel.is-empty {
+  opacity: var(--dim);
+}
+
+@media (width < 60rem) {
+  .stack__panel,
+  .stack__panel--cycle {
+    grid-column: 1 / -1;
+  }
 }

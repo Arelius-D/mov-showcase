@@ -61,25 +61,55 @@
         </div>
       </header>
 
-      <!-- Two views, one page. The map and the session are separate files with
-           separate renderers; tabs.js is the only thing that knows both exist.
-           The active view lives in the URL hash, so #map and #new are links. -->
-      <div class="tabs" role="tablist" aria-label="Views">
-        <button class="tab" type="button" role="tab" id="tab-stack" aria-controls="view-stack" aria-selected="true">
-          Stack
-        </button>
-        <button class="tab" type="button" role="tab" id="tab-map" aria-controls="view-map" aria-selected="false" tabindex="-1">
-          Map
-        </button>
-        <button class="tab" type="button" role="tab" id="tab-cli" aria-controls="view-cli" aria-selected="false" tabindex="-1">
-          CLI
-        </button>
-        <button class="tab" type="button" role="tab" id="tab-tui" aria-controls="view-tui" aria-selected="false" tabindex="-1">
-          TUI
-        </button>
-        <button class="tab" type="button" role="tab" id="tab-usage" aria-controls="view-usage" aria-selected="false" tabindex="-1">
-          Usage
-        </button>
+      <!-- Five views, one page, and one search over all of them. Each view is
+           its own file with its own renderer; tabs.js is the only thing that
+           knows they all exist. The active view lives in the URL hash, so #map
+           and #usage are links. The field sits beside the tablist, not in it,
+           so the arrow keys move the caret and not the tabs. -->
+      <div class="tabbar">
+        <div class="tabs" role="tablist" aria-label="Views">
+          <button class="tab" type="button" role="tab" id="tab-stack" aria-controls="view-stack" aria-selected="true">
+            Stack<span class="tab__count" id="count-stack"></span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-map" aria-controls="view-map" aria-selected="false" tabindex="-1">
+            Map<span class="tab__count" id="count-map"></span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-cli" aria-controls="view-cli" aria-selected="false" tabindex="-1">
+            CLI<span class="tab__count" id="count-cli"></span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-tui" aria-controls="view-tui" aria-selected="false" tabindex="-1">
+            TUI<span class="tab__count" id="count-tui"></span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-usage" aria-controls="view-usage" aria-selected="false" tabindex="-1">
+            Usage<span class="tab__count" id="count-usage"></span>
+          </button>
+        </div>
+        <!-- Zoom is the map's own and shows only while the map is open: the
+             stage is laid out at the inverse of the scale and drawn at it,
+             which is a trick a diagram can do and a page cannot. -->
+        <div class="tabbar__tools">
+          <div class="zoom" role="group" aria-label="Map zoom">
+            <button class="zoom__step" type="button" id="zoom-out" aria-label="Zoom out">
+              &minus;
+            </button>
+            <button class="zoom__level" type="button" id="zoom-reset" aria-live="polite">
+              100%
+            </button>
+            <button class="zoom__step" type="button" id="zoom-in" aria-label="Zoom in">
+              +
+            </button>
+          </div>
+          <div class="finder">
+            <input
+              class="finder__input"
+              id="search"
+              type="search"
+              placeholder="Search"
+              aria-label="Search every view"
+              autocomplete="off"
+            />
+          </div>
+        </div>
       </div>
 
       <section id="view-stack" role="tabpanel" aria-labelledby="tab-stack">
@@ -87,35 +117,6 @@
       </section>
 
       <section id="view-map" role="tabpanel" aria-labelledby="tab-map" hidden>
-      <!-- What acts on this view sits in it. Zoom is the map's own: the stage
-           is laid out at the inverse of the scale and drawn at it, which is a
-           trick a diagram can do and a page cannot. -->
-      <div class="viewbar">
-        <div class="finder">
-          <input
-            class="finder__input"
-            id="search"
-            type="search"
-            placeholder="Filter the map"
-            aria-label="Filter the map"
-            autocomplete="off"
-          />
-          <span class="finder__count" id="search-count" aria-live="polite"></span>
-        </div>
-
-        <div class="zoom" role="group" aria-label="Map zoom">
-          <button class="zoom__step" type="button" id="zoom-out" aria-label="Zoom out">
-            &minus;
-          </button>
-          <button class="zoom__level" type="button" id="zoom-reset" aria-live="polite">
-            100%
-          </button>
-          <button class="zoom__step" type="button" id="zoom-in" aria-label="Zoom in">
-            +
-          </button>
-        </div>
-      </div>
-
       <main class="workbench">
         <!-- The map is one focus scope: the SVG sits behind the zones and is
              purely presentational, so it is hidden from assistive tech. Every
@@ -183,20 +184,6 @@
             Open any one for its own help. Every word of it is the tool's own
             output, written straight from <code>mov -h</code>.
           </p>
-
-          <div class="viewbar">
-            <div class="finder">
-              <input
-                class="finder__input"
-                id="usage-search"
-                type="search"
-                placeholder="Filter the commands"
-                aria-label="Filter the commands"
-                autocomplete="off"
-              />
-              <span class="finder__count" id="usage-search-count" aria-live="polite"></span>
-            </div>
-          </div>
 
           <div class="usage__grid" id="usage-grid"></div>
 

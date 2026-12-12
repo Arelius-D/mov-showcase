@@ -18,17 +18,15 @@ CloudFormation. It runs on Windows, macOS and Linux.
 
 ## The cycle
 
-| | Command | What happens |
-|---|---|---|
-| Write | `mov new` | A full-screen picker over the resource types the subscription or account offers, read from the cloud. It writes the profile. |
-| Name | `mov names` | Every name the environment will use, worked out from the workspace's naming convention before anything exists. Azure for now. |
-| Plan | `mov plan` | Azure's what-if or a CloudFormation change set. Nothing is made and nothing is left behind. |
-| Check | `mov up` | Before anything is made, what the cloud would refuse. On Azure: free cores and size quotas, the sizes the region offers, names Azure holds unique, Entra ID P1 where the profile needs it, and a value for every secret. On AWS: the region, each image and instance type, the ACL quota, every resource against its type's schema, and every secret. |
-| Build | `mov up` | Stage by stage, into one resource group or one CloudFormation stack, with the layers outside it. The record is written after every stage, and a stopped run resumes. |
-| Verify | `mov up` | With `verify` among its stages, the run ends by asking each machine, and on Azure each Container App, for its page, then runs the profile's checks on each machine. A machine owing a restart is restarted when the profile says so. |
-| Run | `mov status`, `mov ssh`, `mov rebuild`, `mov stop`, `mov start` | What stands and what verify last saw. ssh from the workspace's own config, and on Azure through a jump host or Azure Bastion. `stop` and `start` are Azure's for now. |
-| Read back | `mov audit` | The whole tenant or account, read without changing anything. |
-| Take down | `mov down` | Everything it will delete, outside the resource group or stack too, named before it asks. The next `mov down` finishes one that stopped. |
+| Command | What happens |
+|---|---|
+| `mov new` | A full-screen picker over the resource types the subscription or account offers, read from the cloud. It writes the profile. |
+| `mov names` | Every name the environment will use, worked out from the workspace's naming convention before anything exists. Azure for now. |
+| `mov plan` | Azure's what-if or a CloudFormation change set. Nothing is made and nothing is left behind. |
+| `mov up` | First what the cloud would refuse. On Azure: free cores and size quotas, the sizes the region offers, names Azure holds unique, Entra ID P1 where the profile needs it, and a value for every secret. On AWS: the region, each image and instance type, the ACL quota, every resource against its type's schema, and every secret. Then stage by stage, into one resource group or one CloudFormation stack, with the layers outside it; the record is written after every stage, and a stopped run resumes. With `verify` among its stages, the run ends by asking each machine, and on Azure each Container App, for its page, then runs the profile's checks on each machine. A machine owing a restart is restarted when the profile says so. |
+| `mov status`, `mov ssh`, `mov rebuild`, `mov stop`, `mov start` | What stands and what verify last saw. ssh from the workspace's own config, and on Azure through a jump host or Azure Bastion. `stop` and `start` are Azure's for now. |
+| `mov audit` | The whole tenant or account, read without changing anything. |
+| `mov down` | Everything it will delete, outside the resource group or stack too, named before it asks. The next `mov down` finishes one that stopped. |
 
 ## The layers
 
@@ -236,8 +234,9 @@ a question then refuses instead and says to add `-y`.
 ## See it
 
 [The Stack view](https://mov-cli.duckdns.org/#stack) sets out the cycle as
-mov's own commands in order, and every layer mov reaches on the cloud the page
-shows, each with the tool it goes through and the release that proved it live.
+mov's own commands on one track, in the order an environment meets them, and
+beside it every layer mov reaches on the cloud the page shows, each with the
+tool it goes through.
 
 [The map](https://mov-cli.duckdns.org/#map) lays out every place mov works in:
 your machine, GitHub, the cloud and Cloudflare. It shows what sits in each and
@@ -254,7 +253,8 @@ one screen at a time, from the search to the file it writes.
 help as mov prints them.
 
 Each view shows Azure or AWS, switched at the top of the page, and shows only
-what mov does on that cloud. The sessions, screens and help are mov's own: every
+what mov does on that cloud. One search beside the tabs works on every view, and
+each tab shows how many matches it holds. The sessions, screens and help are mov's own: every
 line, label and key binding, in mov's own spelling, with values from real runs
 in an Azure subscription and an AWS account, each taken down again afterwards.
 The build refuses a line mov does not print. Only the budget alert address and

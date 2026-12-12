@@ -207,7 +207,7 @@ def copy_strings() -> list[tuple[str, str]]:
         for block in re.findall(rf'class="{name}">(.*?)</p>', page, re.DOTALL):
             found.append((name, " ".join(re.sub(r"<[^>]+>", "", block).split())))
     for label in re.findall(r'role="tab"[^>]*>\s*(.*?)\s*</button>', page, re.DOTALL):
-        found.append(("tab", " ".join(label.split())))
+        found.append(("tab", " ".join(re.sub(r"<[^>]+>", "", label).split())))
     found.extend(tui_strings())
     # The Stack view's copy. A version is a number, not a sentence.
     for key, text in strings_in(read_data(STACK, "STACK")):

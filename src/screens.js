@@ -188,6 +188,47 @@ window.MOV = window.MOV || {};
     return box;
   }
 
+  /* The picker's part of the page's one search, in tabs.js. It plays on; the
+     words on a screen that hold every word typed light up as it is drawn. */
+  var words = [];
+
+  function holds(text) {
+    text = text.toLowerCase();
+    return words.length > 0 && words.every(function (word) {
+      return text.indexOf(word) !== -1;
+    });
+  }
+
+  function mark() {
+    if (!app) return;
+    app.querySelectorAll("*").forEach(function (node) {
+      if (node.children.length) return;
+      node.classList.toggle("is-match", holds(node.textContent));
+    });
+  }
+
+  /* Every string a frame shows, however deep the frame keeps it. */
+  function strings(value) {
+    if (typeof value === "string") return value;
+    if (Array.isArray(value)) return value.map(strings).join(" ");
+    if (value && typeof value === "object") {
+      return Object.keys(value).map(function (key) {
+        return strings(value[key]);
+      }).join(" ");
+    }
+    return "";
+  }
+
+  window.MOV.find = window.MOV.find || {};
+  window.MOV.find.tui = function (query) {
+    if (!window.MOV.TUI) return null;
+    words = query ? query.split(/\s+/) : [];
+    mark();
+    return window.MOV.TUI.frames.filter(function (frame) {
+      return holds(strings(frame));
+    }).length;
+  };
+
   function draw(frame, typed, overlay) {
     body.textContent = "";
     footer.textContent = "";
@@ -209,6 +250,7 @@ window.MOV = window.MOV || {};
       key.appendChild(element("span", null, " " + label));
       footer.appendChild(key);
     });
+    mark();
   }
 
   /* ── playback ─────────────────────────────────────── */

@@ -13,9 +13,16 @@
 
    Switching to the map re-measures its arcs, because a panel that was hidden
    at load measured every object at nothing.
+
+   One search over every view. Each view registers window.MOV.find[view], a
+   function that takes the query, marks what matches in whatever of the view
+   is drawn, and returns how many things in it match, counted from its data
+   so a view not yet opened still has a count. The count stands beside the
+   view's tab while something is typed.
    ═══════════════════════════════════════════════════ */
 
 window.MOV = window.MOV || {};
+window.MOV.find = window.MOV.find || {};
 
 (function () {
   "use strict";
@@ -23,7 +30,17 @@ window.MOV = window.MOV || {};
   var VIEWS = ["stack", "map", "cli", "tui", "usage"];
   var DEFAULT = "stack";
 
-  var page, tabs, panels;
+  var page, tabs, panels, counts, finder;
+  var query = "";
+
+  function search(term) {
+    query = term.trim().toLowerCase();
+    VIEWS.forEach(function (view) {
+      var find = window.MOV.find[view];
+      var found = typeof find === "function" ? find(query) : null;
+      counts[view].textContent = query && typeof found === "number" ? String(found) : "";
+    });
+  }
 
   function fromHash() {
     var name = (window.location.hash || "").replace(/^#/, "");
@@ -67,6 +84,11 @@ window.MOV = window.MOV || {};
       window.MOV.usage();
       window.MOV.usage = null;
     }
+
+    /* A view drawn just now has not seen the query yet. */
+    if (query && typeof window.MOV.find[name] === "function") {
+      window.MOV.find[name](query);
+    }
   }
 
   function keys(event) {
@@ -85,14 +107,29 @@ window.MOV = window.MOV || {};
     page = document.querySelector(".page");
     tabs = {};
     panels = {};
+    counts = {};
     VIEWS.forEach(function (view) {
       tabs[view] = document.getElementById("tab-" + view);
       panels[view] = document.getElementById("view-" + view);
+      counts[view] = document.getElementById("count-" + view);
       tabs[view].addEventListener("click", function () {
         activate(view, false);
       });
     });
     document.querySelector(".tabs").addEventListener("keydown", keys);
+
+    finder = document.getElementById("search");
+    finder.addEventListener("input", function () {
+      search(finder.value);
+    });
+    /* Escape clears the field before it reaches the document listener, which
+       would otherwise only ever close Usage's help page. */
+    finder.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || !finder.value) return;
+      event.stopPropagation();
+      finder.value = "";
+      search("");
+    });
     window.addEventListener("hashchange", function () {
       activate(fromHash(), false);
     });

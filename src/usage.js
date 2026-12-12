@@ -18,7 +18,7 @@ window.MOV = window.MOV || {};
 (function () {
   "use strict";
 
-  var view, grid, overlay, sheet, opener, finder, counter;
+  var view, grid, overlay, sheet, opener;
 
   function element(tag, className, text) {
     var node = document.createElement(tag);
@@ -134,57 +134,48 @@ window.MOV = window.MOV || {};
       .toLowerCase();
   }
 
+  /* Usage's part of the page's one search, in tabs.js. It counts from the
+     help itself, so the tab has its count before the grid is first drawn,
+     and marks the grid once it is. */
   function filter(term) {
     var query = term.trim().toLowerCase();
-    view.classList.toggle("is-filtered", Boolean(query));
+    if (view) view.classList.toggle("is-filtered", Boolean(query));
 
     if (!query) {
-      grid.querySelectorAll(".usage__command, .usage__panel").forEach(function (node) {
-        node.classList.remove("is-match", "is-empty");
-      });
-      counter.textContent = "";
-      return;
+      if (grid) {
+        grid.querySelectorAll(".usage__command, .usage__panel").forEach(function (node) {
+          node.classList.remove("is-match", "is-empty");
+        });
+      }
+      return 0;
     }
 
     var words = query.split(/\s+/);
     var hits = 0;
     window.MOV.HELP.commands.forEach(function (command) {
-      var node = grid.querySelector('[data-command="' + command.name + '"]');
-      if (!node) return;
       var text = haystack(command);
       var hit = words.every(function (word) {
         return text.indexOf(word) !== -1;
       });
-      node.classList.toggle("is-match", hit);
       if (hit) hits += 1;
+      var node = grid && grid.querySelector('[data-command="' + command.name + '"]');
+      if (node) node.classList.toggle("is-match", hit);
     });
 
     /* A panel with nothing in it is a heading over an empty box. */
-    grid.querySelectorAll(".usage__panel").forEach(function (panel) {
-      panel.classList.toggle("is-empty", !panel.querySelector(".usage__command.is-match"));
-    });
+    if (grid) {
+      grid.querySelectorAll(".usage__panel").forEach(function (panel) {
+        panel.classList.toggle("is-empty", !panel.querySelector(".usage__command.is-match"));
+      });
+    }
 
-    counter.textContent = hits + (hits === 1 ? " command" : " commands");
+    return hits;
   }
 
-  function search() {
-    finder = document.getElementById("usage-search");
-    counter = document.getElementById("usage-search-count");
-    if (!finder || !counter) return;
-
-    finder.addEventListener("input", function () {
-      filter(finder.value);
-    });
-
-    /* Escape clears the field before it reaches the document listener, which
-       would otherwise only ever close the help page. */
-    finder.addEventListener("keydown", function (event) {
-      if (event.key !== "Escape" || !finder.value) return;
-      event.stopPropagation();
-      finder.value = "";
-      filter("");
-    });
-  }
+  window.MOV.find = window.MOV.find || {};
+  window.MOV.find.usage = function (term) {
+    return window.MOV.HELP ? filter(term) : null;
+  };
 
   function wire() {
     grid.addEventListener("click", function (event) {
@@ -230,6 +221,5 @@ window.MOV = window.MOV || {};
 
     build();
     wire();
-    search();
   };
 })();

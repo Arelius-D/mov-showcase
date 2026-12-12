@@ -50,13 +50,39 @@ window.MOV = window.MOV || {};
     }
   }
 
+  /* The session's part of the page's one search, in tabs.js. It plays on;
+     a line that holds every word typed lights up as it is printed. */
+  var words = [];
+
+  function holds(text) {
+    text = text.toLowerCase();
+    return words.length > 0 && words.every(function (word) {
+      return text.indexOf(word) !== -1;
+    });
+  }
+
+  function mark(node) {
+    node.classList.toggle("is-match", holds(node.textContent));
+  }
+
   function line(tone, text) {
     var node = element("span", "terminal__line", text);
     if (tone) node.dataset.tone = tone;
+    mark(node);
     screen.appendChild(node);
     trim();
     return node;
   }
+
+  window.MOV.find = window.MOV.find || {};
+  window.MOV.find.cli = function (query) {
+    if (!window.MOV.CLI) return null;
+    words = query ? query.split(/\s+/) : [];
+    if (screen) Array.prototype.forEach.call(screen.children, mark);
+    return window.MOV.CLI.beats.filter(function (beat) {
+      return beat.kind !== "hold" && holds((beat.prompt || "") + " " + beat.text);
+    }).length;
+  };
 
   function setCursor(node) {
     if (cursorLine) cursorLine.classList.remove("has-cursor");
@@ -112,6 +138,7 @@ window.MOV = window.MOV || {};
         }
         typed += 1;
         node.textContent = glyph + beat.text.slice(0, typed);
+        mark(node);
         wait(TYPE_MS, step);
       };
       wait(PROMPT_MS, step);

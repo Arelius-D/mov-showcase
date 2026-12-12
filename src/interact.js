@@ -300,9 +300,10 @@ window.MOV = window.MOV || {};
 
      A match brings its connections with it. On a map about relationships, an
      object on its own answers half the question.
-     ────────────────────────────────────────────────── */
-  var finder, counter;
 
+     The field is the page's one search, in tabs.js; this is the map's part of
+     it, and returns how many objects matched what was typed.
+     ────────────────────────────────────────────────── */
   function subsequence(needle, haystack) {
     var at = 0;
     for (var i = 0; i < needle.length; i++) {
@@ -339,11 +340,10 @@ window.MOV = window.MOV || {};
     map.classList.toggle("is-filtered", Boolean(query));
 
     if (!query) {
-      document.querySelectorAll(".object, .arc, .group").forEach(function (node) {
+      document.querySelectorAll(".object, .arc, .arc-label, .group").forEach(function (node) {
         node.classList.remove("is-match", "is-empty");
       });
-      counter.textContent = "";
-      return;
+      return 0;
     }
 
     var hit = {};
@@ -378,23 +378,7 @@ window.MOV = window.MOV || {};
       node.classList.toggle("is-empty", !any);
     });
 
-    var found = Object.keys(hit).length;
-    counter.textContent = found ? found + " of " + window.MOV.OBJECTS.length : "nothing";
-  }
-
-  function search() {
-    finder = document.getElementById("search");
-    counter = document.getElementById("search-count");
-
-    finder.addEventListener("input", function () {
-      filter(finder.value);
-    });
-
-    finder.addEventListener("keydown", function (event) {
-      if (event.key !== "Escape") return;
-      finder.value = "";
-      filter("");
-    });
+    return Object.keys(hit).length;
   }
 
   function theme() {
@@ -454,7 +438,8 @@ window.MOV = window.MOV || {};
     window.MOV.arcs();
     zoom();
     theme();
-    search();
+    window.MOV.find = window.MOV.find || {};
+    window.MOV.find.map = filter;
     bind();
     paint();
   });

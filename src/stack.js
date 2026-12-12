@@ -1,9 +1,9 @@
 /* ═══════════════════════════════════════════════════
    mov-showcase: the Stack view's data
 
-   The cycle as mov's own commands, in the order a run takes them, and every
-   layer mov reaches on each cloud: what it does there and the tool it does
-   it through.
+   The cycle as mov's own commands, in the order an environment meets them,
+   and every layer mov reaches on each cloud: what it does there and the tool
+   it does it through.
 
    Each sentence is held to what the code does at the version the Usage view
    was generated from. A layer one cloud lacks is absent from that cloud's
@@ -17,51 +17,32 @@ window.MOV = window.MOV || {};
 
 window.MOV.STACK = {
   azure: {
-    lede:
-      "One profile, every layer around an environment, and the whole cycle from the first name to the last thing taken down. Each layer says what mov does there, the tool it goes through and what a release proved in a real Azure tenant.",
     cycle: [
       {
-        step: "Write",
         commands: ["mov new"],
         what: "A full-screen picker over the resource types the subscription offers, read from Azure. It writes the profile.",
       },
       {
-        step: "Name",
         commands: ["mov names"],
         what: "Every name the environment will use, worked out from the workspace's convention before anything exists.",
       },
       {
-        step: "Plan",
         commands: ["mov plan"],
         what: "Azure's what-if for every deployment stage, and Entra read for what what-if cannot see. Nothing is made.",
       },
       {
-        step: "Check",
         commands: ["mov up"],
-        what: "Before anything is made: free cores and size quotas, the sizes the region offers, names Azure holds unique, Entra ID P1 where the profile needs it, and a value for every secret.",
+        what: "First what Azure would refuse: free cores and size quotas, the sizes the region offers, names Azure holds unique, Entra ID P1 where the profile needs it, and a value for every secret. Then stage by stage into one resource group, with the layers outside it, and a stopped run resumes. With verify among its stages, it ends by asking each machine and Container App for its page and running the profile's checks on each machine.",
       },
       {
-        step: "Build",
-        commands: ["mov up"],
-        what: "Stage by stage into one resource group, with the layers outside it. The record is written after every stage, and a stopped run resumes.",
-      },
-      {
-        step: "Verify",
-        commands: ["mov up"],
-        what: "With verify among its stages, the run ends by asking each machine and Container App for its page and running the profile's checks on each machine. A machine owing a restart is restarted when the profile says so.",
-      },
-      {
-        step: "Run",
         commands: ["mov status", "mov ssh", "mov stop", "mov start", "mov rebuild"],
-        what: "What stands and what verify last saw. ssh from the workspace's own config, through a jump host or Azure Bastion.",
+        what: "What stands and what verify last saw. ssh from the workspace's own config, through a jump host or Azure Bastion. The machines stopped and started again, and the environment deleted and deployed again from its profile.",
       },
       {
-        step: "Read back",
         commands: ["mov audit"],
         what: "The tenant read without changing anything: subscriptions and who administers them, budgets, limits, groups, machines, disks, addresses and open ports. With --full, billing and cost.",
       },
       {
-        step: "Take down",
         commands: ["mov down"],
         what: "Everything it will delete, outside the resource group too, named before it asks. The next mov down finishes one that stopped.",
       },
@@ -117,46 +98,28 @@ window.MOV.STACK = {
   },
 
   aws: {
-    lede:
-      "One profile, every layer mov reaches on AWS, and the whole cycle from the first plan to the last thing taken down. Each layer says what mov does there, the tool it goes through and what a release proved in a real AWS account.",
     cycle: [
       {
-        step: "Write",
         commands: ["mov new"],
         what: "A full-screen picker over the CloudFormation types the region offers. A machine pick brings its network along.",
       },
       {
-        step: "Plan",
         commands: ["mov plan"],
         what: "A CloudFormation change set, read and deleted again. No stack is left.",
       },
       {
-        step: "Check",
         commands: ["mov up"],
-        what: "Before anything is made: the region open to the account, each image and instance type offered in a zone, ACL entries against the quota, every resource against its type's schema, and a value for every secret.",
+        what: "First what AWS would refuse: the region open to the account, each image and instance type offered in a zone, ACL entries against the quota, every resource against its type's schema, and a value for every secret. Then one stack, followed event by event, with the layers outside it, and a stopped run resumes. With verify among its stages, it ends by asking each machine for its page and running the profile's checks over ssh.",
       },
       {
-        step: "Build",
-        commands: ["mov up"],
-        what: "One stack, followed event by event, with the layers outside it. The record is written after every stage, and a stopped run resumes.",
-      },
-      {
-        step: "Verify",
-        commands: ["mov up"],
-        what: "With verify among its stages, the run ends by asking each machine for its page and running the profile's checks over ssh. A machine owing a restart is restarted through EC2 when the profile says so.",
-      },
-      {
-        step: "Run",
         commands: ["mov status", "mov ssh", "mov rebuild"],
-        what: "What stands and what verify last saw. ssh as mov's own admin user, from the workspace's own config.",
+        what: "What stands and what verify last saw. ssh as mov's own admin user, from the workspace's own config. The environment deleted and deployed again from its profile.",
       },
       {
-        step: "Read back",
         commands: ["mov audit"],
         what: "Every enabled region read without changing anything: machines, disks, addresses, NAT gateways, balancers, databases, clusters, EBS snapshots, stacks and open security groups, with buckets, IAM users and budgets. With --full, cost and forecast.",
       },
       {
-        step: "Take down",
         commands: ["mov down"],
         what: "The stack with its buckets emptied, the final snapshot CloudFormation kept of a database, Cloudflare records, the budget, ssh entries and keys, named before it asks.",
       },

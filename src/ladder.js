@@ -1,10 +1,10 @@
 /* ═══════════════════════════════════════════════════
    mov-showcase: the Stack view
 
-   The map says where things are. This says how far mov goes: the cycle as
-   mov's own commands in the order a run takes them, then every layer it
-   reaches on the cloud the page shows, each with the tool it goes through and
-   the release that proved it live.
+   The map says where things are. This says how far mov goes: its commands as
+   a milestone track, in the order an environment meets them, and beside them
+   every layer it reaches on the cloud the page shows, each with the tool it
+   goes through.
 
    Renderer only. Every string comes from src/stack.js. Built once: the view
    is static, and cloud.js has chosen the cloud before anything is drawn.
@@ -15,6 +15,8 @@ window.MOV = window.MOV || {};
 (function () {
   "use strict";
 
+  var root = null;
+
   function element(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -22,51 +24,93 @@ window.MOV = window.MOV || {};
     return node;
   }
 
-  function step(entry, index) {
-    var item = element("li", "stack__step");
-    var head = element("div", "stack__step-head");
-    head.appendChild(element("span", "stack__step-index", String(index + 1)));
-    head.appendChild(element("span", "stack__step-name", entry.step));
-    item.appendChild(head);
+  function data() {
+    return window.MOV.STACK && (window.MOV.STACK[window.MOV.cloud] || window.MOV.STACK.azure);
+  }
 
-    var commands = element("div", "stack__commands");
-    entry.commands.forEach(function (command) {
-      commands.appendChild(element("code", "stack__command", command));
-    });
-    item.appendChild(commands);
-    item.appendChild(element("p", "stack__what", entry.what));
+  function name(entry) {
+    return entry.commands.join(" · ");
+  }
+
+  function step(entry) {
+    var item = element("li", "stack__step");
+    item.appendChild(element("span", "stack__name", name(entry)));
+    item.appendChild(element("span", "stack__summary", entry.what));
     return item;
   }
 
   function layer(entry) {
-    var item = element("li", "stack__layer");
-    var head = element("div", "stack__layer-head");
-    head.appendChild(element("h3", "stack__layer-name", entry.name));
-    head.appendChild(element("span", "stack__through", entry.through));
-    item.appendChild(head);
-    item.appendChild(element("p", "stack__what", entry.what));
+    var item = element("li", "stack__card");
+    item.appendChild(element("span", "stack__name", entry.name));
+    item.appendChild(element("span", "stack__summary", entry.what));
+    item.appendChild(element("span", "stack__through", entry.through));
     return item;
   }
 
-  window.MOV.ladder = function (root) {
-    var data = window.MOV.STACK[window.MOV.cloud] || window.MOV.STACK.azure;
+  function panel(title, list, modifier) {
+    var section = element("section", "stack__panel" + (modifier ? " stack__panel--" + modifier : ""));
+    section.appendChild(element("h3", "stack__title", title));
+    section.appendChild(list);
+    return section;
+  }
 
-    root.appendChild(element("p", "stack__lede", data.lede));
+  window.MOV.ladder = function (into) {
+    var stack = data();
+    if (!stack || !into) return;
+    root = into;
 
-    root.appendChild(element("h2", "stack__heading", "The cycle"));
-    var cycle = element("ol", "stack__cycle");
-    data.cycle.forEach(function (entry, index) {
-      cycle.appendChild(step(entry, index));
+    var track = element("ol", "stack__track");
+    stack.cycle.forEach(function (entry) {
+      track.appendChild(step(entry));
     });
-    root.appendChild(cycle);
+    root.appendChild(panel("The cycle", track, "cycle"));
 
-    root.appendChild(element("h2", "stack__heading", "The layers"));
-    var layers = element("ul", "stack__layers");
-    data.layers.forEach(function (entry) {
-      layers.appendChild(layer(entry));
+    var cards = element("ul", "stack__cards");
+    stack.layers.forEach(function (entry) {
+      cards.appendChild(layer(entry));
     });
-    root.appendChild(layers);
+    root.appendChild(panel("The layers", cards));
 
-    root.appendChild(element("p", "stack__note", data.note));
+    root.appendChild(element("p", "stack__note", stack.note));
+  };
+
+  /* The Stack view's part of the page's one search, in tabs.js: every word
+     typed has to appear in a step or a layer, in any order, as in Usage. */
+  function hits(words, text) {
+    text = text.toLowerCase();
+    return words.every(function (word) {
+      return text.indexOf(word) !== -1;
+    });
+  }
+
+  window.MOV.find = window.MOV.find || {};
+  window.MOV.find.stack = function (query) {
+    var stack = data();
+    if (!stack) return null;
+    var words = query ? query.split(/\s+/) : [];
+    var steps = stack.cycle.map(function (entry) {
+      return Boolean(query) && hits(words, name(entry) + " " + entry.what);
+    });
+    var layers = stack.layers.map(function (entry) {
+      return Boolean(query) && hits(words, entry.name + " " + entry.what + " " + entry.through);
+    });
+
+    if (root) {
+      root.classList.toggle("is-filtered", Boolean(query));
+      root.querySelectorAll(".stack__step").forEach(function (node, index) {
+        node.classList.toggle("is-match", steps[index]);
+      });
+      root.querySelectorAll(".stack__card").forEach(function (node, index) {
+        node.classList.toggle("is-match", layers[index]);
+      });
+      root.querySelectorAll(".stack__panel").forEach(function (section) {
+        section.classList.toggle(
+          "is-empty",
+          Boolean(query) && !section.querySelector(".is-match")
+        );
+      });
+    }
+
+    return steps.concat(layers).filter(Boolean).length;
   };
 })();
