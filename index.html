@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>mov — a CLI harness for Azure and AWS</title>
+    <title>mov: the whole life of an Azure or AWS environment, from one profile</title>
     <meta
       name="description"
-      content="An interactive map of a profile-driven CLI for Azure and AWS: a JSON file on your machine, a repository on GitHub, and infrastructure in the cloud — and every arc between them."
+      content="mov takes a cloud environment from one JSON profile to running infrastructure on Azure or AWS, checks that it answers, and takes it down again with everything it made. Its cycle and its layers, a map of every place it works, a session, its picker and its help."
     />
     <link rel="stylesheet" href="src/styles.css" />
     <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
@@ -15,10 +15,10 @@
 
     <!-- Local files, so the page still makes no request off this host and still
          opens over file://. -->
-    <meta property="og:title" content="mov — a CLI harness for Azure and AWS" />
+    <meta property="og:title" content="mov: the whole life of an Azure or AWS environment, from one profile" />
     <meta
       property="og:description"
-      content="An environment is one JSON file. mov drives az, aws, gh, git, ssh and cf underneath. Every zone, and everything that passes between them."
+      content="One JSON profile. mov plans, builds, checks, runs, reads back and takes down an Azure or AWS environment, from the resources out to identities, roles, the directory, budgets, DNS and the machines themselves."
     />
     <meta property="og:image" content="brand/lockup.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -32,11 +32,13 @@
           <img class="masthead__mark" src="brand/logo.svg" alt="" width="56" height="56" />
           <div>
             <h1 class="masthead__title">mov</h1>
-            <p class="masthead__kicker">a CLI harness for Azure and AWS</p>
+            <p class="masthead__kicker">one profile, the whole cycle, Azure and AWS</p>
             <p class="masthead__lede">
-              An environment is one JSON file. mov reads it and drives az, aws,
-              gh, git, ssh and cf underneath, so the work stays in the profile.
-              Every place, and everything that passes between them.
+              mov takes an environment from one JSON profile to running
+              infrastructure, checks that it answers, and takes it down again
+              with everything it made. It drives az, aws, gh, ssh and
+              Cloudflare's cf underneath, from the resources out to identities,
+              roles, the directory, budgets, DNS and the machines themselves.
             </p>
           </div>
         </div>
@@ -63,7 +65,10 @@
            separate renderers; tabs.js is the only thing that knows both exist.
            The active view lives in the URL hash, so #map and #new are links. -->
       <div class="tabs" role="tablist" aria-label="Views">
-        <button class="tab" type="button" role="tab" id="tab-map" aria-controls="view-map" aria-selected="true">
+        <button class="tab" type="button" role="tab" id="tab-stack" aria-controls="view-stack" aria-selected="true">
+          Stack
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-map" aria-controls="view-map" aria-selected="false" tabindex="-1">
           Map
         </button>
         <button class="tab" type="button" role="tab" id="tab-cli" aria-controls="view-cli" aria-selected="false" tabindex="-1">
@@ -77,7 +82,11 @@
         </button>
       </div>
 
-      <section id="view-map" role="tabpanel" aria-labelledby="tab-map">
+      <section id="view-stack" role="tabpanel" aria-labelledby="tab-stack">
+        <div class="stack" id="stack"></div>
+      </section>
+
+      <section id="view-map" role="tabpanel" aria-labelledby="tab-map" hidden>
       <!-- What acts on this view sits in it. Zoom is the map's own: the stage
            is laid out at the inverse of the scale and drawn at it, which is a
            trick a diagram can do and a page cannot. -->
@@ -172,7 +181,7 @@
           <p class="usage__lede">
             Everything there is to type, in the panels mov groups them into.
             Open any one for its own help. Every word of it is the tool's own
-            output, written straight from `mov -h`.
+            output, written straight from <code>mov -h</code>.
           </p>
 
           <div class="viewbar">
@@ -209,6 +218,7 @@
     <script src="src/cli-aws.js"></script>
     <script src="src/tui.js"></script>
     <script src="src/tui-aws.js"></script>
+    <script src="src/stack.js"></script>
     <script src="src/cloud.js"></script>
     <script src="src/help.js"></script>
     <script src="src/render.js"></script>
@@ -217,6 +227,7 @@
     <script src="src/terminal.js"></script>
     <script src="src/screens.js"></script>
     <script src="src/usage.js"></script>
+    <script src="src/ladder.js"></script>
     <script src="src/tabs.js"></script>
   </body>
 </html>

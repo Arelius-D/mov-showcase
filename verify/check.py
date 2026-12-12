@@ -46,6 +46,8 @@ MAP_AWS = ROOT / "src" / "map-aws.js"
 CLI_AWS = ROOT / "src" / "cli-aws.js"
 TUI_AWS = ROOT / "src" / "tui-aws.js"
 CLOUD = ROOT / "src" / "cloud.js"
+STACK = ROOT / "src" / "stack.js"
+LADDER = ROOT / "src" / "ladder.js"
 # Each cloud's map, session and screens, held to the same rules.
 MAPS = (MAP, MAP_AWS)
 SESSIONS = ((CLI, "CLI"), (CLI_AWS, "CLI_AWS"))
@@ -207,6 +209,10 @@ def copy_strings() -> list[tuple[str, str]]:
     for label in re.findall(r'role="tab"[^>]*>\s*(.*?)\s*</button>', page, re.DOTALL):
         found.append(("tab", " ".join(label.split())))
     found.extend(tui_strings())
+    # The Stack view's copy. A version is a number, not a sentence.
+    for key, text in strings_in(read_data(STACK, "STACK")):
+        if key != "version":
+            found.append((f"stack {key}", text))
     return found
 
 
@@ -301,7 +307,7 @@ def parses() -> list[str]:
     if node is None:
         return ["node is not on PATH, so the data scripts were not parsed"]
     problems = []
-    for script in (*MAPS, CLI, CLI_AWS, TUI, TUI_AWS, HELP, CLOUD):
+    for script in (*MAPS, CLI, CLI_AWS, TUI, TUI_AWS, HELP, CLOUD, STACK, LADDER):
         result = subprocess.run([node, "--check", str(script)], capture_output=True, text=True)
         if result.returncode != 0:
             problems.append(f"{script.name} does not parse:\n    {result.stderr.strip().splitlines()[0]}")
@@ -475,6 +481,9 @@ def main() -> int:
             f"OK  {path.name}: {len(zones)} zones, {len(groups)} groups, {len(objects)} objects, {len(arcs)} arcs; "
             f"{beats} CLI beats and {frames} TUI frames, every string one of mov's"
         )
+    stack = read_data(STACK, "STACK")
+    for cloud, data in stack.items():
+        print(f"OK  stack.js {cloud}: {len(data.get('cycle', []))} steps, {len(data.get('layers', []))} layers")
     print(f"OK  {len(css.splitlines())} lines of CSS within the rules")
     return 0
 

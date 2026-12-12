@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════
-   mov-showcase — four views, one page
+   mov-showcase: five views, one page
 
-   The map, the CLI session, the TUI screens and the command surface are
-   separate files with separate renderers, and this is the only thing that
+   The stack, the map, the CLI session, the TUI screens and the command
+   surface are separate files with separate renderers, and this is the only thing that
    knows they all exist.
    The active view lives in the URL hash, so a link can open any of them and
    nothing needs storage.
@@ -20,8 +20,8 @@ window.MOV = window.MOV || {};
 (function () {
   "use strict";
 
-  var VIEWS = ["map", "cli", "tui", "usage"];
-  var DEFAULT = "map";
+  var VIEWS = ["stack", "map", "cli", "tui", "usage"];
+  var DEFAULT = "stack";
 
   var page, tabs, panels;
 
@@ -47,6 +47,11 @@ window.MOV = window.MOV || {};
 
     if (focusTab) tabs[name].focus();
 
+    /* Built once, as the Usage grid is: the stack is static. */
+    if (name === "stack" && typeof window.MOV.ladder === "function") {
+      window.MOV.ladder(document.getElementById("stack"));
+      window.MOV.ladder = null;
+    }
     if (name === "map" && typeof window.MOV.arcs === "function") {
       window.MOV.arcs();
     }

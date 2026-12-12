@@ -1569,3 +1569,135 @@ button {
     grid-column: auto;
   }
 }
+
+/* ── The Stack view ───────────────────────────────────
+   The cycle first, as cards in the order a run takes them, then the layers.
+   Both tile by how much a card needs to stay readable, so the cycle reads as
+   one row on a wide screen and as a list on a narrow one with no breakpoint
+   of its own. */
+.stack {
+  display: grid;
+  gap: var(--space-lg);
+  margin-block: var(--space-md) var(--space-2xl);
+}
+
+.stack__lede,
+.stack__note {
+  justify-self: center;
+  max-inline-size: 46rem;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  text-align: center;
+}
+
+.stack__note {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.stack__heading {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stack__cycle,
+.stack__layers {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack__cycle {
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+}
+
+.stack__layers {
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+}
+
+.stack__step,
+.stack__layer {
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+  padding: var(--space-md);
+  border: var(--hairline) solid var(--border);
+}
+
+.stack__step {
+  background: var(--bg-object);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-object);
+}
+
+.stack__layer {
+  background: var(--bg-group);
+  border-radius: var(--radius-lg);
+}
+
+.stack__step-head,
+.stack__layer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+.stack__layer-head {
+  justify-content: space-between;
+}
+
+.stack__step-index {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.stack__step-name {
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.stack__layer-name {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.stack__commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.stack__command {
+  padding: var(--space-2xs) var(--space-xs);
+  background: var(--bg-evidence);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.stack__through {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.stack__what {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
