@@ -194,6 +194,13 @@ pre {
   margin: 0;
 }
 
+/* Room for the scrollbar on every tab. A view short enough to need none made
+   the page wider than one that did, and everything moved sideways at the
+   switch. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   background: var(--bg-base);
   color: var(--text-primary);
@@ -1031,34 +1038,29 @@ button {
 }
 
 /* ═══════════════════════════════════════════════════
-   The session. One small terminal, centred, and two short paragraphs.
+   The session. Laid out as the map is: what plays on the left, from the
+   same edge every view starts at, and on the right the map's own panel with
+   the words about it.
    ═══════════════════════════════════════════════════ */
 .session {
   display: grid;
-  gap: var(--space-lg);
-  justify-items: center;
-  margin-block: var(--space-md) var(--space-2xl);
+  grid-template-columns: minmax(0, 1fr) var(--panel-width);
+  gap: var(--space-xl);
+  align-items: start;
+  margin-block-end: var(--space-2xl);
 }
 
-.session__lede,
-.session__note,
-.usage__lede {
-  max-inline-size: 40rem;
+.session__lede {
   color: var(--text-secondary);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   line-height: var(--leading-normal);
-  text-align: center;
 }
 
 .session__note {
+  margin-block-start: var(--space-sm);
   color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
-/* The session's two paragraphs sit over a centred terminal and stay centred.
-   Usage's sits over a grid that starts at the left edge, and starts there too. */
-.usage__lede {
-  text-align: start;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
 }
 
 .session__link {
@@ -1066,13 +1068,27 @@ button {
 }
 
 /* The stage a card plays on takes the full column, so the card's 100% has
-   something definite to resolve against. Centred on itself, the stage
-   shrank to its content and the terminal changed width with every line it
-   printed. */
+   something definite to resolve against. Shrunk to its content, the stage
+   changed width with every line the terminal printed. */
 .session__stage {
   display: grid;
-  justify-items: center;
   inline-size: 100%;
+}
+
+/* In the session's column the card takes the column's width, as the map's
+   zones take theirs, rather than stop short and leave a gap before the panel. */
+.session__stage > .terminal,
+.session__stage > .tui {
+  max-inline-size: none;
+}
+
+/* Where the map's panel stops being a sidebar, so does the session's. Here
+   beside the rule it overrides: the map's narrow rules come earlier in the
+   file and would lose to it. */
+@media (width < 60rem) {
+  .session {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .terminal {
@@ -1656,9 +1672,9 @@ button {
 }
 
 .stack__card {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2xs);
-  align-content: start;
   padding: var(--space-sm) var(--space-md);
   background: var(--bg-object);
   border: var(--hairline) solid var(--border);
@@ -1716,7 +1732,11 @@ button {
   line-height: var(--leading-normal);
 }
 
+/* The tool a layer goes through sits in the card's bottom left corner, so it
+   lines up across a row however long the words above it run. */
 .stack__through {
+  margin-block-start: auto;
+  padding-block-start: var(--space-xs);
   color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
