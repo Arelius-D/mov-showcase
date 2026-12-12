@@ -70,8 +70,6 @@ window.MOV = window.MOV || {};
       cards.appendChild(layer(entry));
     });
     root.appendChild(panel("The layers", cards));
-
-    root.appendChild(element("p", "stack__note", stack.note));
   };
 
   /* The Stack view's part of the page's one search, in tabs.js: every word

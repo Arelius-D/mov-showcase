@@ -6,8 +6,7 @@
    it does it through.
 
    Each sentence is held to what the code does at the version the Usage view
-   was generated from. A layer one cloud lacks is absent from that cloud's
-   list and named in its note.
+   was generated from. Each cloud lists only what mov does there.
 
    Data only. ladder.js draws it, and verify/check.py reads every string here
    for the house voice.
@@ -94,7 +93,6 @@ window.MOV.STACK = {
         through: "ssh · cloud-init · az",
       },
     ],
-    note: "Not in it yet: a cost estimate before deploying, and Cloudflare and GitHub in mov audit.",
   },
 
   aws: {
@@ -161,6 +159,5 @@ window.MOV.STACK = {
         through: "ssh · cloud-init · aws",
       },
     ],
-    note: "Not on AWS yet: app registrations, GitHub secrets and variables, Cloudflare tunnels and Access, jump hosts and Bastion, billing roles, and mov names, stop, start and docs. A plan compares templates, and a change made outside mov does not show in it yet.",
   },
 };

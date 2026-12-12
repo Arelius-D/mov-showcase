@@ -21,10 +21,10 @@ CloudFormation. It runs on Windows, macOS and Linux.
 | Command | What happens |
 |---|---|
 | `mov new` | A full-screen picker over the resource types the subscription or account offers, read from the cloud. It writes the profile. |
-| `mov names` | Every name the environment will use, worked out from the workspace's naming convention before anything exists. Azure for now. |
+| `mov names` | Every name the environment will use, worked out from the workspace's naming convention before anything exists. |
 | `mov plan` | Azure's what-if or a CloudFormation change set. Nothing is made and nothing is left behind. |
 | `mov up` | First what the cloud would refuse. On Azure: free cores and size quotas, the sizes the region offers, names Azure holds unique, Entra ID P1 where the profile needs it, and a value for every secret. On AWS: the region, each image and instance type, the ACL quota, every resource against its type's schema, and every secret. Then stage by stage, into one resource group or one CloudFormation stack, with the layers outside it; the record is written after every stage, and a stopped run resumes. With `verify` among its stages, the run ends by asking each machine, and on Azure each Container App, for its page, then runs the profile's checks on each machine. A machine owing a restart is restarted when the profile says so. |
-| `mov status`, `mov ssh`, `mov rebuild`, `mov stop`, `mov start` | What stands and what verify last saw. ssh from the workspace's own config, and on Azure through a jump host or Azure Bastion. `stop` and `start` are Azure's for now. |
+| `mov status`, `mov ssh`, `mov rebuild`, `mov stop`, `mov start` | What stands and what verify last saw. ssh from the workspace's own config, and on Azure through a jump host or Azure Bastion. |
 | `mov audit` | The whole tenant or account, read without changing anything. |
 | `mov down` | Everything it will delete, outside the resource group or stack too, named before it asks. The next `mov down` finishes one that stopped. |
 
@@ -42,9 +42,6 @@ CloudFormation. It runs on Windows, macOS and Linux.
 | Cloudflare | DNS records, tunnels and Access sign-in | DNS records |
 | Hosts | cloud-init with the profile's repository, ssh through a jump host or Azure Bastion, checks over ssh or run-command | cloud-init on Ubuntu or Amazon Linux, ssh, checks over ssh, a restart through EC2 |
 
-An empty cell is something mov does not do on that cloud yet. A profile that
-asks for it there is refused before anything is made.
-
 ## Built on the clouds' own engines
 
 mov's deployments are Azure Resource Manager deployments and CloudFormation
@@ -53,18 +50,6 @@ that were actually deployed. The layers outside a deployment, Entra, the
 directory, GitHub, Cloudflare and the machines, mov reaches through az (with
 `az rest` for the Azure and Graph calls az has no command for), aws, gh, cf and
 ssh.
-
-## Not yet
-
-- On AWS: app registrations, GitHub secrets and variables, Cloudflare tunnels
-  and Access, jump hosts and Bastion, billing roles, and `mov names`, `stop`,
-  `start` and `docs`.
-- On AWS, `mov plan` compares templates, and a change made outside mov does not
-  show in it yet.
-- On Azure, `mov plan` lists repository secrets and variables as it would set
-  them, without comparing them with what stands.
-- No cost estimate before deploying, on either cloud.
-- `mov audit` does not read Cloudflare or GitHub.
 
 ## In detail
 

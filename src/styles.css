@@ -1722,13 +1722,6 @@ button {
   font-size: var(--text-2xs);
 }
 
-.stack__note {
-  grid-column: 1 / -1;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
-}
-
 /* The search dims what does not match, exactly as on the map and in Usage. */
 .stack.is-filtered .stack__step,
 .stack.is-filtered .stack__panel:not(.is-empty) .stack__card {
