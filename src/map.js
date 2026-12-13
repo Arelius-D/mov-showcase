@@ -116,7 +116,7 @@ window.MOV.OBJECTS = [
       "Reads your JSON, works out every name and parameter, drives the Azure CLI. It knows nothing about Azure on its own: no region, size, image or API version appears in its source, and a test fails the build if one does. The JSON can start from a full-screen picker over the live catalogue instead of from memory.",
     evidence: {
       language: "text",
-      text: "mov new          pick from the catalogue, get a profile\nmov plan v34     what would change\nmov up v34       make it so\nmov down v34     delete the lot",
+      text: "mov new                 pick from the catalogue, get a profile\nmov plan selfhosted     what would change\nmov up selfhosted       make it so\nmov down selfhosted     delete the lot",
     },
   },
   {
@@ -205,13 +205,13 @@ window.MOV.OBJECTS = [
     group: "declared",
     kind: "file",
     short: "Environment profile",
-    name: "profiles/v34.json",
+    name: "profiles/selfhosted.json",
     blurb: "One environment, described.",
     detail:
       "Which stages run, the address space, the firewall rules, how many machines. This is the file you edit. Everything in Zone C exists because something in here asked for it.",
     evidence: {
       language: "json",
-      text: '"env": "v34",\n"stages": ["preflight","rg","network","cost","compute","verify"],\n"network": {\n  "addressSpace": "10.34.0.0/16",\n  "subnets": [{ "purpose": "web", "prefix": "10.34.1.0/24" }]\n}',
+      text: '"env": "selfhosted",\n"stages": ["preflight","rg","network","cost","compute","verify"],\n"network": {\n  "addressSpace": "10.20.0.0/16",\n  "subnets": [{ "purpose": "web", "prefix": "10.20.1.0/24" }]\n}',
     },
   },
   {
@@ -226,7 +226,7 @@ window.MOV.OBJECTS = [
       "Generated at deploy, alongside a workspace-local ssh_config. Teardown deletes it: an old key is a way into the next build. Your ~/.ssh is never touched. The config also says how each machine is reached. A VM declared via another VM hops through it, and a VM declared via a bastion is reached by az with this key.",
     evidence: {
       language: "text",
-      text: "keys/\n  mov-v34          the private key, this environment only\n  mov-v34.pub      what Azure put on the machine\n  ssh_config       so `mov ssh v34` needs no global config",
+      text: "keys/\n  mov-selfhosted       the private key, this environment only\n  mov-selfhosted.pub   what Azure put on the machine\n  ssh_config           so `mov ssh selfhosted` needs no global config",
     },
   },
   {
@@ -360,7 +360,7 @@ window.MOV.OBJECTS = [
     group: "environment",
     kind: "group",
     short: "Resource group",
-    name: "rg-acme-v34",
+    name: "rg-acme-selfhosted",
     blurb: "One environment, one group.",
     detail:
       "Everything an environment owns sits in one resource group. Teardown is a single act. The name came out of a pattern in naming.json.",
@@ -371,7 +371,7 @@ window.MOV.OBJECTS = [
     group: "environment",
     kind: "cost",
     short: "Budget",
-    name: "budget-acme-v34",
+    name: "budget-acme-selfhosted",
     blurb: "Alerts before the credit goes.",
     detail:
       "Thresholds at 50, 80 and 90 percent of actual spend, plus one on the forecast. A free-trial subscription stops itself when the credit runs out. These warn. They do not brake. This one belongs to the environment and goes with it. The subscription keeps its own, declared in subscription.json, and that one stays.",
@@ -385,7 +385,7 @@ window.MOV.OBJECTS = [
     name: "vnet-acme",
     blurb: "The private address space.",
     detail:
-      "10.34.0.0/16, straight from the profile. Nothing in Azure chose this range and nothing in mov's code knows it.",
+      "10.20.0.0/16, straight from the profile. Nothing in Azure chose this range and nothing in mov's code knows it.",
   },
   {
     id: "subnet",
@@ -396,7 +396,7 @@ window.MOV.OBJECTS = [
     name: "snet-acme-web",
     blurb: "The slice the machine sits in.",
     detail:
-      "10.34.1.0/24. A profile can declare several, each with its own firewall and its own answer to whether anything outside may reach it.",
+      "10.20.1.0/24. A profile can declare several, each with its own firewall and its own answer to whether anything outside may reach it.",
   },
   {
     id: "nsg",
@@ -471,13 +471,13 @@ window.MOV.OBJECTS = [
     group: "apps",
     kind: "group",
     short: "Container Apps environment",
-    name: "env-acme-v40",
+    name: "env-acme-selfhosted",
     blurb: "Where the apps run.",
     detail:
       "Given a subnet of its own and the apps the profile lists. Azure caps environments per region and per subscription, so preflight reads the slot, then puts the environment's own shape to Azure before anything is made: zone redundant or not, its workload profiles, its network. A region that refuses it is answered with the regions that take it, to pick at the terminal.",
     evidence: {
       language: "text",
-      text: "OK   app environments: needs 1, 1 of 1 free in swedencentral\n· managedEnvironments env-acme-v40: succeeded after 3m 55s",
+      text: "OK   app environments: needs 1, 1 of 1 free in swedencentral\n· managedEnvironments env-acme-selfhosted: succeeded after 3m 55s",
     },
   },
   {
@@ -486,7 +486,7 @@ window.MOV.OBJECTS = [
     group: "apps",
     kind: "server",
     short: "Container App",
-    name: "form-acme-v40",
+    name: "form-acme-selfhosted",
     blurb: "Its own name, down to zero.",
     detail:
       "Runs the image as the identity the profile names, scaled by its rules down to no replica at all. Its own name is bound to a certificate Azure issues and renews: the record at Cloudflare first, then the certificate, then the binding, each waited for.",
@@ -527,13 +527,13 @@ window.MOV.OBJECTS = [
     group: "access",
     kind: "key",
     short: "App registration",
-    name: "app-acme-v40-signin",
+    name: "app-acme-selfhosted-signin",
     blurb: "A sign-in, consented.",
     detail:
       "Registered with the Microsoft Graph permissions a sign-in needs and admin consent, read back. Its client secret is stored once and not rotated by the next up. Or it holds none, and trusts a managed identity instead.",
     evidence: {
       language: "text",
-      text: "OK   registered app-acme-v40-signin\nOK   app-acme-v40-signin: new registration, new secret stored as OAUTH_CLIENT_SECRET",
+      text: "OK   registered app-acme-selfhosted-signin\nOK   app-acme-selfhosted-signin: new registration, new secret stored as OAUTH_CLIENT_SECRET",
     },
   },
   {
@@ -542,13 +542,13 @@ window.MOV.OBJECTS = [
     group: "anytype",
     kind: "cloud",
     short: "Any Azure type",
-    name: "acs-acme-v40",
+    name: "acs-acme-selfhosted",
     blurb: "From the resources block.",
     detail:
       "Whatever the catalogue lists that no block covers deploys through the resources block, in Azure's own shape: one generated template, wired by @resourceId and @output, its outputs recorded as for any stage. Communication Services here. Private endpoints, DNS zones and a Function app go the same way.",
     evidence: {
       language: "text",
-      text: "· communicationServices acs-acme-v40: succeeded after 1m 14s",
+      text: "· communicationServices acs-acme-selfhosted: succeeded after 1m 14s",
     },
   },
 
@@ -565,7 +565,7 @@ window.MOV.OBJECTS = [
       "A CNAME to the address Azure gave the app, and the TXT Azure asks for to prove the name is yours. mov writes only names under its prefix, and mov down deletes what the run made, by id.",
     evidence: {
       language: "text",
-      text: "record set: acme-form.example.org CNAME form-acme-v40.reddesert-cd6176e1.swedencentral.azurecontainerapps.io",
+      text: "record set: acme-form.example.org CNAME form-acme-selfhosted.quietriver-5d2a9c71.swedencentral.azurecontainerapps.io",
     },
   },
   {
@@ -574,13 +574,13 @@ window.MOV.OBJECTS = [
     group: "edge",
     kind: "network",
     short: "Tunnel",
-    name: "acme-v40",
+    name: "acme-selfhosted",
     blurb: "A machine with no open port.",
     detail:
       "The machine dials out to Cloudflare and nothing dials in: its security group keeps every port closed. The tunnel's token is a secret the run makes and delivers to the host.",
     evidence: {
       language: "text",
-      text: "OK   tunnel acme-v40 made\nOK   acme-tickets.example.org -> tunnel acme-v40",
+      text: "OK   tunnel acme-selfhosted made\nOK   acme-tickets.example.org -> tunnel acme-selfhosted",
     },
   },
   {
@@ -589,13 +589,13 @@ window.MOV.OBJECTS = [
     group: "edge",
     kind: "shield",
     short: "Sign-in door",
-    name: "mov-v40-signin",
+    name: "mov-selfhosted-signin",
     blurb: "Entra ID before the page.",
     detail:
       "Cloudflare Access in front of the tunnel's name. Nobody reaches the page without signing in through the app registration, whose secret the door holds.",
     evidence: {
       language: "text",
-      text: "OK   sign-in in front of acme-tickets.example.org: mov-v40-signin",
+      text: "OK   sign-in in front of acme-tickets.example.org: mov-selfhosted-signin",
     },
   },
 ];
